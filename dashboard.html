@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LUANAR Student Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background: darkgreen;
+            color: white;
+            padding-top: 20px;
+            position: fixed;
+            transition: 0.3s;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: green;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 220px;
+            padding: 20px;
+            width: 100%;
+            background: #f4f4f4;
+            min-height: 100vh;
+            transition: 0.3s;
+        }
+
+        .topbar {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .logout {
+            color: darkgreen;
+            cursor: pointer;
+        }
+
+        /* Hamburger */
+        .menu-toggle {
+            display: none;
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        /* Cards */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: darkgreen;
+        }
+
+        /* Section */
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: darkgreen;
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -220px;
+                z-index: 1000;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>LUANAR</h2>
+        <a class="active" onclick="showSection('dashboard')">Dashboard</a>
+        <a onclick="showSection('courses')">Courses</a>
+        <a onclick="showSection('results')">Results</a>
+        <a onclick="showSection('fees')">Fees</a>
+        <a onclick="showSection('profile')">Profile</a>
+        <a onclick="logout()">Logout</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="topbar">
+            <span class="menu-toggle" onclick="toggleSidebar()">☰</span>
+            <span>Welcome, <span id="studentName"></span></span>
+            <span class="logout" onclick="logout()">Logout</span>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="section active">
+            <h2>Student Overview</h2>
+            <div class="card-container">
+                <div class="card">
+                    <h3>Registered Courses</h3>
+                    <p id="courseCount">0 Courses</p>
+                </div>
+                <div class="card">
+                    <h3>Current GPA</h3>
+                    <p id="gpa">0.0</p>
+                </div>
+                <div class="card">
+                    <h3>Outstanding Fees</h3>
+                    <p id="fees">MK 0</p>
+                </div>
+                <div class="card">
+                    <h3>Academic Status</h3>
+                    <p id="status">Inactive</p>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="card-container" style="margin-top: 30px;">
+                <div class="card">
+                    <h3>GPA Trend</h3>
+                    <canvas id="gpaChart" height="200"></canvas>
+                </div>
+                <div class="card">
+                    <h3>Fees Overview</h3>
+                    <canvas id="feesChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Courses Section -->
+        <div id="courses" class="section">
+            <h2>Registered Courses</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Credits</th>
+                    </tr>
+                </thead>
+                <tbody id="coursesTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="section">
+            <h2>Results</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Course</th>
+                        <th>Grade</th>
+                        <th>GPA Points</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Fees Section -->
+        <div id="fees" class="section">
+            <h2>Fees Status</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fee Type</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="feesTable"></tbody>
+            </table>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="section">
+            <h2>Profile</h2>
+            <p><strong>Name:</strong> <span id="profileName"></span></p>
+            <p><strong>Student ID:</strong> <span id="studentID"></span></p>
+            <p><strong>Email:</strong> <span id="email"></span></p>
+            <p><strong>Program:</strong> <span id="program"></span></p>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // Sample student data
+        const studentData = {
+            name: "Josiah Nkhoma",
+            studentID: "LUANAR12345",
+            email: "josiah.nkhoma@luanar.ac.mw",
+            program: "BSc Agriculture",
+            courses: [
+                { code: "AGR101", name: "Introduction to Agriculture", credits: 3 },
+                { code: "AGR102", name: "Crop Production", credits: 4 },
+                { code: "AGR201", name: "Soil Science", credits: 3 },
+                { code: "AGR202", name: "Animal Husbandry", credits: 4 },
+                { code: "AGR301", name: "Agricultural Mechanization", credits: 3 },
+                { code: "AGR302", name: "Agribusiness Management", credits: 3 }
+            ],
+            results: [
+                { course: "AGR101", grade: "A", gpa: 4.0 },
+                { course: "AGR102", grade: "B+", gpa: 3.5 },
+                { course: "AGR201", grade: "A-", gpa: 3.7 },
+                { course: "AGR202", grade: "B", gpa: 3.0 },
+                { course: "AGR301", grade: "A", gpa: 4.0 },
+                { course: "AGR302", grade: "B+", gpa: 3.5 }
+            ],
+            fees: [
+                { type: "Tuition", amount: 100000, status: "Paid" },
+                { type: "Library", amount: 5000, status: "Pending" },
+                { type: "Lab", amount: 15000, status: "Paid" }
+            ],
+            status: "Active"
+        };
+
+        // Display student info
+        document.getElementById("studentName").innerText = studentData.name;
+        document.getElementById("profileName").innerText = studentData.name;
+        document.getElementById("studentID").innerText = studentData.studentID;
+        document.getElementById("email").innerText = studentData.email;
+        document.getElementById("program").innerText = studentData.program;
+
+        // Dashboard stats
+        document.getElementById("courseCount").innerText = studentData.courses.length + " Courses";
+        const gpa = studentData.results.reduce((sum, r) => sum + r.gpa, 0) / studentData.results.length;
+        document.getElementById("gpa").innerText = gpa.toFixed(2);
+        const outstanding = studentData.fees.filter(f => f.status === "Pending").reduce((sum, f) => sum + f.amount, 0);
+        document.getElementById("fees").innerText = "MK " + outstanding.toLocaleString();
+        document.getElementById("status").innerText = studentData.status;
+
+        // Populate tables
+        const coursesTable = document.getElementById("coursesTable");
+        studentData.courses.forEach(c => {
+            const row = `<tr><td>${c.code}</td><td>${c.name}</td><td>${c.credits}</td></tr>`;
+            coursesTable.innerHTML += row;
+        });
+
+        const resultsTable = document.getElementById("resultsTable");
+        studentData.results.forEach(r => {
+            const row = `<tr><td>${r.course}</td><td>${r.grade}</td><td>${r.gpa}</td></tr>`;
+            resultsTable.innerHTML += row;
+        });
+
+        const feesTable = document.getElementById("feesTable");
+        studentData.fees.forEach(f => {
+            const row = `<tr><td>${f.type}</td><td>MK ${f.amount.toLocaleString()}</td><td>${f.status}</td></tr>`;
+            feesTable.innerHTML += row;
+        });
+
+        // Sidebar navigation
+        function showSection(sectionId) {
+            document.querySelectorAll(".sidebar a").forEach(a => a.classList.remove("active"));
+            document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+
+            document.querySelector(`.sidebar a[onclick*="${sectionId}"]`).classList.add("active");
+            document.getElementById(sectionId).classList.add("active");
+            // Close sidebar on mobile
+            if(window.innerWidth <= 768){
+                document.querySelector(".sidebar").classList.remove("active");
+            }
+        }
+
+        // Logout
+        function logout() {
+            alert("You have been logged out.");
+            window.location.href = "student-portal.html";
+        }
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            document.querySelector(".sidebar").classList.toggle("active");
+        }
+
+        // GPA Trend Chart
+        const ctxGPA = document.getElementById('gpaChart').getContext('2d');
+        const gpaChart = new Chart(ctxGPA, {
+            type: 'line',
+            data: {
+                labels: studentData.results.map(r => r.course),
+                datasets: [{
+                    label: 'GPA',
+                    data: studentData.results.map(r => r.gpa),
+                    backgroundColor: 'rgba(34, 139, 34, 0.2)',
+                    borderColor: 'darkgreen',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 4.0
+                    }
+                }
+            }
+        });
+
+        // Fees Overview Chart
+        const ctxFees = document.getElementById('feesChart').getContext('2d');
+        const paid = studentData.fees.filter(f => f.status === "Paid").reduce((sum, f) => sum + f.amount, 0);
+        const pending = studentData.fees.filter(f => f.status === "Pending").reduce((sum, f) => sum + f.amount, 0);
+
+        const feesChart = new Chart(ctxFees, {
+            type: 'doughnut',
+            data: {
+                labels: ['Paid', 'Pending'],
+                datasets: [{
+                    label: 'Fees',
+                    data: [paid, pending],
+                    backgroundColor: ['darkgreen', 'orange'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

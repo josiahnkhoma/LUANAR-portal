@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LUANAR Student Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(rgba(0,60,0,0.7), rgba(0,60,0,0.7)),
+                        url('images/campus.jpg') no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            width: 360px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .login-box h2 {
+            color: darkgreen;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .login-box p {
+            font-size: 14px;
+            color: gray;
+            margin-bottom: 25px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .login-box label {
+            font-size: 14px;
+            color: gray;
+            display: block;
+            text-align: left;
+            margin: 5px 0;
+        }
+
+        .login-box input[type="checkbox"] {
+            width: auto;
+            margin-right: 6px;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            background: darkgreen;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .login-box button:hover {
+            background: green;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 10px;
+            color: white;
+            font-size: 13px;
+        }
+
+        @media (max-width: 400px) {
+            .login-box {
+                width: 90%;
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-box">
+        <h2>LUANAR Student Portal</h2>
+        <p>Login to access your academic dashboard</p>
+
+        <input type="text" id="studentID" placeholder="Enter Student ID">
+        <input type="password" id="password" placeholder="Enter Password">
+
+        <!-- Show password -->
+        <label>
+            <input type="checkbox" id="showPassword" onclick="togglePassword()"> Show Password
+        </label>
+
+        <!-- Keep me signed in -->
+        <label>
+            <input type="checkbox" id="keepSignedIn"> Keep me signed in
+        </label>
+
+        <button onclick="login()">Login</button>
+    </div>
+
+    <div class="footer">
+        © 2026 Lilongwe University of Agriculture & Natural Resources
+    </div>
+
+<script>
+    // Sample student credentials
+    const studentCredentials = {
+        studentID: "luanar123",
+        password: "admin123",
+        name: "Josiah Nkhoma"
+    };
+
+    // Toggle password visibility
+    function togglePassword() {
+        const passwordInput = document.getElementById("password");
+        passwordInput.type = passwordInput.type === "password" ? "text" : "password";
+    }
+
+    function login() {
+        const studentID = document.getElementById("studentID").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const keepSignedIn = document.getElementById("keepSignedIn").checked;
+
+        if (studentID === studentCredentials.studentID && password === studentCredentials.password) {
+            // Store login info in localStorage or sessionStorage
+            if (keepSignedIn) {
+                localStorage.setItem("loggedIn", "true");
+                localStorage.setItem("studentName", studentCredentials.name);
+                localStorage.setItem("studentID", studentCredentials.studentID);
+            } else {
+                sessionStorage.setItem("loggedIn", "true");
+                sessionStorage.setItem("studentName", studentCredentials.name);
+                sessionStorage.setItem("studentID", studentCredentials.studentID);
+            }
+
+            window.location.href = "dashboard.html";
+        } else {
+            alert("Invalid Student ID or Password");
+        }
+    }
+
+    // Auto-redirect if already logged in
+    if(localStorage.getItem("loggedIn") === "true" || sessionStorage.getItem("loggedIn") === "true") {
+        window.location.href = "dashboard.html";
+    }
+</script>
+
+</body>
+</html>
